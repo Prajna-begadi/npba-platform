@@ -57,12 +57,6 @@ export default function LocationsSection() {
                     </div>
                   </div>
 
-                  {/* Timings */}
-                  <div className="flex items-center gap-2 p-3 rounded-xl bg-white/3 border border-white/5 mb-4">
-                    <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                    <p className="text-gray-300 text-sm">{location.timings}</p>
-                  </div>
-
                   {/* Features */}
                   <div className="grid grid-cols-2 gap-2 mb-5">
                     {location.features.map((feature) => (

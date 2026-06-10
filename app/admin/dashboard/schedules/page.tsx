@@ -3,53 +3,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar as CalendarIcon, Clock, MapPin, Users, Plus, Trash2, X, PlusCircle } from 'lucide-react';
-
-interface CustomSchedule {
-  id: string;
-  title: string;
-  batch: string;
-  date: string;
-  time_start: string;
-  time_end: string;
-  location: string;
-  coach: string;
-}
-
-const INITIAL_SCHEDULES: CustomSchedule[] = [
-  {
-    id: '1',
-    title: 'Advanced Tactics Drill',
-    batch: 'Advanced Prep',
-    date: '2025-05-20',
-    time_start: '05:30',
-    time_end: '08:00',
-    location: 'KSHA Courts',
-    coach: 'G.M. Nischitha',
-  },
-  {
-    id: '2',
-    title: 'Intermediate Footwork & Agility',
-    batch: 'Intermediate Training',
-    date: '2025-05-20',
-    time_start: '07:30',
-    time_end: '09:00',
-    location: 'Malleshwaram Association',
-    coach: 'Manjunath G.',
-  },
-  {
-    id: '3',
-    title: 'Beginner Foundations',
-    batch: 'Beginner Coaching',
-    date: '2025-05-21',
-    time_start: '06:00',
-    time_end: '07:30',
-    location: 'KSHA Courts',
-    coach: 'G.M. Nischitha',
-  },
-];
+import { Schedule } from '@/lib/supabase/client';
+import { api } from '@/lib/supabase/api';
 
 export default function AdminSchedulesPage() {
-  const [schedules, setSchedules] = useState<CustomSchedule[]>([]);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [title, setTitle] = useState('');
   const [batch, setBatch] = useState('Beginner Coaching');
@@ -58,47 +16,59 @@ export default function AdminSchedulesPage() {
   const [timeEnd, setTimeEnd] = useState('');
   const [location, setLocation] = useState('KSHA Courts');
   const [coach, setCoach] = useState('G.M. Nischitha');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('npba_schedules');
-    if (stored) {
+    const fetchSchedules = async () => {
+      setIsLoading(true);
       try {
-        setSchedules(JSON.parse(stored));
-      } catch {
-        setSchedules(INITIAL_SCHEDULES);
+        const data = await api.getSchedules();
+        setSchedules(data);
+      } catch (err) {
+        console.error("Failed to fetch schedules:", err);
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      setSchedules(INITIAL_SCHEDULES);
-      localStorage.setItem('npba_schedules', JSON.stringify(INITIAL_SCHEDULES));
-    }
+    };
+    fetchSchedules();
   }, []);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newSch: CustomSchedule = {
-      id: `sch-${Date.now()}`,
-      title,
-      batch,
-      date,
-      time_start: timeStart,
-      time_end: timeEnd,
-      location,
-      coach,
-    };
-    const updated = [...schedules, newSch];
-    setSchedules(updated);
-    localStorage.setItem('npba_schedules', JSON.stringify(updated));
-    setTitle('');
-    setDate('');
-    setTimeStart('');
-    setTimeEnd('');
-    setShowAddForm(false);
+    setIsSubmitting(true);
+    try {
+      const newSch = await api.addSchedule({
+        title,
+        batch,
+        date,
+        time_start: timeStart,
+        time_end: timeEnd,
+        location,
+        description: coach // We use description for coach currently based on schema
+      });
+      setSchedules([...schedules, newSch]);
+      setTitle('');
+      setDate('');
+      setTimeStart('');
+      setTimeEnd('');
+      setShowAddForm(false);
+    } catch (err) {
+      console.error("Failed to add schedule", err);
+      alert("Failed to add schedule.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    const updated = schedules.filter((sch) => sch.id !== id);
-    setSchedules(updated);
-    localStorage.setItem('npba_schedules', JSON.stringify(updated));
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to cancel this session?")) return;
+    try {
+      await api.deleteSchedule(id);
+      setSchedules(schedules.filter((sch) => sch.id !== id));
+    } catch (err) {
+      console.error("Failed to delete schedule", err);
+    }
   };
 
   return (
@@ -233,9 +203,10 @@ export default function AdminSchedulesPage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-semibold rounded-xl transition-all"
+                      disabled={isSubmitting}
+                      className="px-5 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-semibold rounded-xl transition-all disabled:opacity-50"
                     >
-                      Save Session
+                      {isSubmitting ? 'Saving...' : 'Save Session'}
                     </button>
                   </div>
                 </form>
@@ -247,56 +218,64 @@ export default function AdminSchedulesPage() {
       </AnimatePresence>
 
       {/* Schedules List */}
-      <div className="space-y-4">
-        {schedules.map((sch, i) => (
-          <motion.div
-            key={sch.id}
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div className="flex flex-col md:flex-row md:items-center gap-6">
-              {/* Date Box */}
-              <div className="bg-red-600/10 border border-red-500/20 px-4 py-3 rounded-2xl text-center shrink-0 min-w-[90px]">
-                <p className="text-xs text-red-400 font-semibold uppercase">
-                  {new Date(sch.date).toLocaleDateString('en-US', { month: 'short' })}
-                </p>
-                <p className="text-2xl font-bold text-white leading-none mt-1">
-                  {new Date(sch.date).toLocaleDateString('en-US', { day: 'numeric' })}
-                </p>
-              </div>
-
-              {/* Detail */}
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white">
-                    {sch.batch}
-                  </span>
-                  <span className="text-[10px] text-gray-400">Coach: {sch.coach}</span>
-                </div>
-                <h3 className="text-white font-bold text-base leading-snug">{sch.title}</h3>
-                <div className="flex flex-wrap gap-4 mt-2.5 text-gray-500 text-xs">
-                  <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{sch.time_start} - {sch.time_end}</span>
-                  <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />{sch.location}</span>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => handleDelete(sch.id)}
-              className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-400 p-2 rounded-xl hover:bg-red-500/10 transition-all shrink-0 self-end md:self-center"
-            >
-              <Trash2 className="w-4 h-4" /> Cancel Session
-            </button>
-          </motion.div>
-        ))}
-      </div>
-
-      {schedules.length === 0 && (
-        <div className="text-center py-16">
-          <p className="text-gray-500">No scheduled sessions found.</p>
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-8 h-8 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
         </div>
+      ) : (
+        <>
+          <div className="space-y-4">
+            {schedules.map((sch, i) => (
+              <motion.div
+                key={sch.id}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div className="flex flex-col md:flex-row md:items-center gap-6">
+                  {/* Date Box */}
+                  <div className="bg-red-600/10 border border-red-500/20 px-4 py-3 rounded-2xl text-center shrink-0 min-w-[90px]">
+                    <p className="text-xs text-red-400 font-semibold uppercase">
+                      {new Date(sch.date).toLocaleDateString('en-US', { month: 'short' })}
+                    </p>
+                    <p className="text-2xl font-bold text-white leading-none mt-1">
+                      {new Date(sch.date).toLocaleDateString('en-US', { day: 'numeric' })}
+                    </p>
+                  </div>
+
+                  {/* Detail */}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white">
+                        {sch.batch}
+                      </span>
+                      <span className="text-[10px] text-gray-400">Coach: {sch.description || 'G.M. Nischitha'}</span>
+                    </div>
+                    <h3 className="text-white font-bold text-base leading-snug">{sch.title}</h3>
+                    <div className="flex flex-wrap gap-4 mt-2.5 text-gray-500 text-xs">
+                      <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{sch.time_start.slice(0, 5)} - {sch.time_end.slice(0, 5)}</span>
+                      <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />{sch.location}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => handleDelete(sch.id)}
+                  className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-400 p-2 rounded-xl hover:bg-red-500/10 transition-all shrink-0 self-end md:self-center"
+                >
+                  <Trash2 className="w-4 h-4" /> Cancel Session
+                </button>
+              </motion.div>
+            ))}
+          </div>
+
+          {schedules.length === 0 && (
+            <div className="text-center py-16">
+              <p className="text-gray-500">No scheduled sessions found.</p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

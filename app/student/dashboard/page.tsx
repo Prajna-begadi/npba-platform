@@ -10,7 +10,8 @@ import {
   ArrowRight, Award, Flame, Star, CheckCircle2,
   TrendingUp, Activity, Target, ShieldCheck
 } from 'lucide-react';
-import { DEMO_VIDEOS, DEMO_ANNOUNCEMENTS } from '@/lib/constants';
+import { api } from '@/lib/supabase/api';
+import type { Video, Announcement } from '@/lib/supabase/client';
 
 function formatDuration(secs: number) {
   const m = Math.floor(secs / 60);
@@ -48,30 +49,64 @@ const announcementColors: Record<string, { bg: string; text: string; border: str
 export default function StudentOverviewPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
-  const [skillsCompleted, setSkillsCompleted] = useState<string[]>([
-    '6 Corner Footwork Drill',
-  ]);
-  const [announcements, setAnnouncements] = useState<any[]>(DEMO_ANNOUNCEMENTS);
-  const [videos, setVideos] = useState<any[]>(DEMO_VIDEOS);
+  const [completedVideos, setCompletedVideos] = useState<string[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [streak, setStreak] = useState(0);
+
+  // Initialize and calculate streak
+  useEffect(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Normalize to midnight to avoid time-of-day issues
+
+    const lastVisitStr = localStorage.getItem('npba_last_visit');
+    const savedStreak = parseInt(localStorage.getItem('npba_streak') || '0', 10);
+
+    let newStreak = savedStreak;
+
+    if (!lastVisitStr) {
+      // First visit
+      newStreak = 1;
+    } else {
+      const lastVisit = new Date(lastVisitStr);
+      lastVisit.setHours(0, 0, 0, 0);
+
+      const diffTime = today.getTime() - lastVisit.getTime();
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 1) {
+        newStreak += 1; // Consecutive day
+      } else if (diffDays > 1) {
+        newStreak = 1; // Streak broken, reset to 1
+      }
+      // If diffDays === 0, same day visit, streak remains unchanged
+    }
+
+    setStreak(newStreak);
+    localStorage.setItem('npba_last_visit', today.toISOString());
+    localStorage.setItem('npba_streak', newStreak.toString());
+  }, []);
 
   useEffect(() => {
-    const storedAnn = localStorage.getItem('npba_announcements');
-    if (storedAnn) {
+    const fetchData = async () => {
       try {
-        setAnnouncements(JSON.parse(storedAnn));
-      } catch (e) {
-        console.error(e);
+        const [annData, vidData] = await Promise.all([
+          api.getAnnouncements(),
+          api.getVideos()
+        ]);
+        setAnnouncements(annData);
+        setVideos(vidData);
+        
+        // Load completed videos from local storage since backend is frozen
+        const savedCompleted = localStorage.getItem('npba_completed_videos');
+        if (savedCompleted) {
+          setCompletedVideos(JSON.parse(savedCompleted));
+        }
+      } catch (err) {
+        console.error("Failed to load student dashboard data:", err);
       }
-    }
-
-    const storedVid = localStorage.getItem('npba_videos');
-    if (storedVid) {
-      try {
-        setVideos(JSON.parse(storedVid));
-      } catch (e) {
-        console.error(e);
-      }
-    }
+    };
+    fetchData();
   }, []);
 
   useEffect(() => {
@@ -80,13 +115,7 @@ export default function StudentOverviewPage() {
     }
   }, [isLoading, isAuthenticated, user, router]);
 
-  const toggleSkill = (skill: string) => {
-    if (skillsCompleted.includes(skill)) {
-      setSkillsCompleted(skillsCompleted.filter(s => s !== skill));
-    } else {
-      setSkillsCompleted([...skillsCompleted, skill]);
-    }
-  };
+
 
   if (isLoading) {
     return (
@@ -96,8 +125,10 @@ export default function StudentOverviewPage() {
     );
   }
 
-  // Calculate percentage of skills completed
-  const progressPercent = Math.round((skillsCompleted.length / 3) * 100);
+  // Calculate percentage of skills completed based on videos
+  const progressPercent = videos.length > 0 
+    ? Math.round((completedVideos.length / videos.length) * 100) 
+    : 0;
 
   return (
     <div className="space-y-8 pb-12">
@@ -127,7 +158,7 @@ export default function StudentOverviewPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium">Active Streak</p>
-                <p className="text-lg font-extrabold text-white leading-tight">5 Days Training</p>
+                <p className="text-lg font-extrabold text-white leading-tight">{streak} Day{streak !== 1 ? 's' : ''} Training</p>
               </div>
             </div>
             {/* Class Level */}
@@ -137,33 +168,14 @@ export default function StudentOverviewPage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium">Your Level</p>
-                <p className="text-lg font-extrabold text-white leading-tight">Intermediate</p>
+                <p className="text-lg font-extrabold text-white leading-tight capitalize">{user?.level || 'intermediate'}</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Attendance Rate', value: '94%', icon: Activity, desc: 'High attendance standard', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-          { label: 'Skill Completion', value: `${skillsCompleted.length}/3 Done`, icon: Target, desc: 'Active milestone goals', color: 'text-blue-400', bg: 'bg-blue-500/10' },
-          { label: 'Completed Tutorials', value: '12 Videos', icon: Video, desc: '98% comprehension rating', color: 'text-red-400', bg: 'bg-red-500/10' },
-          { label: 'Next Match Event', value: 'May 28', icon: Trophy, desc: 'State Selection Trials', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-        ].map((metric) => (
-          <div key={metric.label} className="glass rounded-2xl p-5 hover:border-white/20 transition-all duration-300 flex items-center gap-4 group">
-            <div className={`w-12 h-12 rounded-xl ${metric.bg} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
-              <metric.icon className={`w-6 h-6 ${metric.color}`} />
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 font-semibold">{metric.label}</p>
-              <p className="text-xl font-bold text-white leading-tight mt-0.5">{metric.value}</p>
-              <p className="text-[10px] text-gray-400 mt-1">{metric.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+
 
       {/* Main Grid: Training & Broadcasts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -260,25 +272,25 @@ export default function StudentOverviewPage() {
       <div className="bg-gradient-to-r from-red-900/20 via-[#0d1524] to-[#0a1628] border border-red-500/20 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-red-600/5 blur-3xl rounded-full" />
         
-        <div className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-8">
-          <div className="space-y-4 max-w-xl">
+        <div className="relative z-10 flex flex-col justify-between gap-8">
+          <div className="space-y-6 w-full">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-500/30">
                 <Trophy className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h3 className="text-white font-extrabold text-lg">Weekly Skill Milestones</h3>
-                <p className="text-gray-400 text-xs mt-0.5">Toggle and tick checkmarks once you complete your assigned training drills.</p>
+                <h3 className="text-white font-extrabold text-lg">Skill Milestones</h3>
+                <p className="text-gray-400 text-xs mt-0.5">Watch training videos from the library to increase your completion rate automatically.</p>
               </div>
             </div>
 
             {/* Glowing Custom Progress Bar */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold">
-                <span className="text-gray-400">Milestone Progress</span>
+                <span className="text-gray-400">Milestone Progress ({completedVideos.length} / {videos.length} Videos)</span>
                 <span className="text-red-400">{progressPercent}% Completed</span>
               </div>
-              <div className="w-full h-2.5 bg-white/5 border border-white/5 rounded-full overflow-hidden p-0.5">
+              <div className="w-full h-3 bg-white/5 border border-white/5 rounded-full overflow-hidden p-0.5">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
@@ -287,36 +299,6 @@ export default function StudentOverviewPage() {
                 />
               </div>
             </div>
-          </div>
-
-          {/* Interactive Checkbox Items */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            {[
-              '6 Corner Footwork Drill',
-              'Jump Smash Form Prep',
-              'Backhand Clear Stamina Test'
-            ].map((skill) => {
-              const active = skillsCompleted.includes(skill);
-              return (
-                <button
-                  key={skill}
-                  onClick={() => toggleSkill(skill)}
-                  className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all duration-300 text-xs font-semibold cursor-pointer ${
-                    active
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-500/5'
-                      : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:border-white/20'
-                  }`}
-                >
-                  <CheckCircle2 className={`w-5 h-5 shrink-0 ${active ? 'text-emerald-400' : 'text-gray-500'}`} />
-                  <div>
-                    <p className="leading-tight">{skill}</p>
-                    <p className={`text-[9px] mt-0.5 ${active ? 'text-emerald-500/80' : 'text-gray-500'}`}>
-                      {active ? 'Milestone Complete' : 'Click to complete'}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
           </div>
         </div>
       </div>

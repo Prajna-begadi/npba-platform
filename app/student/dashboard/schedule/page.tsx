@@ -7,53 +7,10 @@ import {
   User, CheckCircle, ArrowRight, BookOpen
 } from 'lucide-react';
 
-interface StudentSchedule {
-  id: string;
-  title: string;
-  batch: string;
-  date: string;
-  time_start: string;
-  time_end: string;
-  location: string;
-  coach: string;
-  status?: 'today' | 'upcoming' | 'completed';
-}
+import { api } from '@/lib/supabase/api';
+import type { Schedule } from '@/lib/supabase/client';
 
-const STUDENT_SCHEDULES: StudentSchedule[] = [
-  {
-    id: '1',
-    title: 'Advanced Tactics Drill',
-    batch: 'Advanced Prep',
-    date: '2025-05-20',
-    time_start: '05:30',
-    time_end: '08:00',
-    location: 'KSHA Courts',
-    coach: 'G.M. Nischitha',
-    status: 'today',
-  },
-  {
-    id: '2',
-    title: 'Intermediate Footwork & Agility',
-    batch: 'Intermediate Training',
-    date: '2025-05-20',
-    time_start: '07:30',
-    time_end: '09:00',
-    location: 'Malleshwaram Association',
-    coach: 'Manjunath G.',
-    status: 'today',
-  },
-  {
-    id: '3',
-    title: 'Beginner Foundations',
-    batch: 'Beginner Coaching',
-    date: '2025-05-21',
-    time_start: '06:00',
-    time_end: '07:30',
-    location: 'KSHA Courts',
-    coach: 'G.M. Nischitha',
-    status: 'upcoming',
-  },
-];
+
 
 const statusStyles: Record<string, { label: string; text: string; bg: string; border: string }> = {
   today: {
@@ -77,21 +34,23 @@ const statusStyles: Record<string, { label: string; text: string; bg: string; bo
 };
 
 export default function StudentSchedulePage() {
-  const [schedules, setSchedules] = useState<StudentSchedule[]>([]);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [filterBatch, setFilterBatch] = useState('All');
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('npba_schedules');
-    if (stored) {
+    const fetchSchedules = async () => {
+      setIsLoading(true);
       try {
-        setSchedules(JSON.parse(stored));
-      } catch {
-        setSchedules(STUDENT_SCHEDULES);
+        const data = await api.getSchedules();
+        setSchedules(data);
+      } catch (err) {
+        console.error("Failed to fetch schedules:", err);
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      setSchedules(STUDENT_SCHEDULES);
-      localStorage.setItem('npba_schedules', JSON.stringify(STUDENT_SCHEDULES));
-    }
+    };
+    fetchSchedules();
   }, []);
 
   const getStatus = (dateStr: string) => {
@@ -103,11 +62,11 @@ export default function StudentSchedulePage() {
 
   const batchesList = ['All', ...Array.from(new Set(schedules.map((s) => s.batch)))];
 
-  const filtered = schedules.map(s => ({
+  const filtered = schedules.map((s: any) => ({
     ...s,
-    status: s.status || getStatus(s.date)
+    status: getStatus(s.date)
   })).filter(
-    (s) => filterBatch === 'All' || s.batch === filterBatch
+    (s: any) => filterBatch === 'All' || s.batch === filterBatch
   );
 
   return (
@@ -208,7 +167,7 @@ export default function StudentSchedulePage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <User className="w-4 h-4 text-blue-400" />
-                        Coach {sch.coach}
+                        Coach {sch.description || 'G.M. Nischitha'}
                       </span>
                     </div>
                   </div>
@@ -231,11 +190,15 @@ export default function StudentSchedulePage() {
         })}
       </div>
 
-      {filtered.length === 0 && (
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-8 h-8 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="text-center py-20 bg-[#0a1628] rounded-3xl border border-white/5">
           <p className="text-gray-500 font-medium">No scheduled coaching sessions match selection.</p>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

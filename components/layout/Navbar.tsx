@@ -10,10 +10,29 @@ import Logo from '@/components/ui/Logo';
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+
+      const sections = NAV_LINKS.map(link => link.href.substring(1));
+      let current = '';
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= 150 && rect.bottom >= 150) {
+            current = section;
+          }
+        }
+      }
+      if (current) setActiveSection(current);
+      // If at the very top, default to home (assuming home is the first section)
+      if (window.scrollY < 100) setActiveSection('home');
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -54,17 +73,24 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Nav Links */}
-            <div className="hidden lg:flex items-center gap-1">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="relative px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors duration-300 group"
-                >
-                  {link.label}
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600 group-hover:w-3/4 transition-all duration-300 rounded-full" />
-                </a>
-              ))}
+            <div className="hidden lg:flex items-center gap-4">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.href.substring(1);
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className={`relative px-2 py-2 text-sm font-medium transition-colors duration-300 group ${
+                      isActive ? 'text-white' : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                    <span className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-gradient-to-r from-red-500 to-red-600 transition-all duration-300 rounded-full ${
+                      isActive ? 'w-3/4' : 'w-0 group-hover:w-3/4'
+                    }`} />
+                  </a>
+                );
+              })}
             </div>
 
             {/* Login Button & Mobile Toggle */}

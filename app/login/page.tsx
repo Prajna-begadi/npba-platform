@@ -46,13 +46,20 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password, activeTab);
-      router.push(activeTab === 'admin' ? '/admin/dashboard' : '/student/dashboard');
+      // Hard navigate after login so the page fully reloads with fresh auth state.
+      // This avoids race conditions where the admin dashboard guard runs before
+      // React has committed the new auth context state.
+      const dest = activeTab === 'admin' ? '/admin/dashboard' : '/student/dashboard';
+      window.location.href = dest;
     } catch (err: any) {
-      setError(err?.message || 'Invalid credentials. Please try again.');
+      const msg = err?.message || 'Invalid credentials. Please try again.';
+      console.error('[Login Error]', msg);
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
+
 
   const fillDemo = () => {
     setEmail(demoCredentials[activeTab].email);

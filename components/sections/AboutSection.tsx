@@ -5,10 +5,10 @@ import { Award, Users, MapPin, Calendar } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 
 const stats = [
-  { icon: Award, value: '28+', label: 'Years of Excellence', color: 'from-red-500 to-red-700' },
+  { icon: Award, value: '15+', label: 'Years of Excellence', color: 'from-red-500 to-red-700' },
   { icon: Users, value: '500+', label: 'Champions Trained', color: 'from-amber-500 to-orange-600' },
-  { icon: MapPin, value: '2', label: 'Training Centers', color: 'from-blue-500 to-blue-700' },
-  { icon: Calendar, value: '8+', label: 'Programs Offered', color: 'from-emerald-500 to-emerald-700' },
+  { icon: MapPin, value: '3', label: 'Training Centers', color: 'from-blue-500 to-blue-700' },
+  { icon: Calendar, value: '5+', label: 'Programs Offered', color: 'from-emerald-500 to-emerald-700' },
 ];
 
 export default function AboutSection() {

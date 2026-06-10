@@ -87,11 +87,6 @@ export default function ProgramsSection() {
 
                     {/* Bottom Info & Action */}
                     <div>
-                      <div className="flex items-center gap-2 text-gray-500 text-xs mb-4">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{program.schedule}</span>
-                      </div>
-
                       <button
                         onClick={() => handleInquire(program.title)}
                         className="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm font-medium hover:bg-red-600 hover:border-red-600 hover:text-white transition-all duration-300 flex items-center justify-center gap-2 group/btn cursor-pointer"

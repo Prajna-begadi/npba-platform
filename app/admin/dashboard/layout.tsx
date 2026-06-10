@@ -6,13 +6,15 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import {
   LayoutDashboard, Video, Bell, Calendar, BarChart3,
-  LogOut, Menu, X, ChevronRight, Upload
+  LogOut, Menu, X, ChevronRight, Upload, Users, Image
 } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 
 const sidebarLinks = [
   { label: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
+  { label: 'Students', href: '/admin/dashboard/students', icon: Users },
   { label: 'Videos', href: '/admin/dashboard/videos', icon: Video },
+  { label: 'Gallery', href: '/admin/dashboard/gallery', icon: Image },
   { label: 'Upload Video', href: '/admin/dashboard/upload', icon: Upload },
   { label: 'Announcements', href: '/admin/dashboard/announcements', icon: Bell },
   { label: 'Schedules', href: '/admin/dashboard/schedules', icon: Calendar },

@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DEMO_VIDEOS, VIDEO_CATEGORIES } from '@/lib/constants';
+import { VIDEO_CATEGORIES } from '@/lib/constants';
+import { api } from '@/lib/supabase/api';
+import type { Video } from '@/lib/supabase/client';
 import {
-  Play, Clock, Eye, Search, Filter, Sparkles,
-  CheckCircle2, ChevronRight, X, Volume2, Maximize,
-  Settings, SkipForward, Pause, RefreshCw, Video
+  Play, Eye, Search, Filter, Sparkles,
+  CheckCircle2, ChevronRight, X, Video, ShieldAlert
 } from 'lucide-react';
 
 function formatDuration(secs: number) {
@@ -22,26 +23,36 @@ const levelBadge: Record<string, string> = {
 };
 
 export default function StudentVideosPage() {
-  const [videos, setVideos] = useState<any[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [activeVideo, setActiveVideo] = useState<any | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(80);
-  const [playProgress, setPlayProgress] = useState(25);
+  const [activeVideo, setActiveVideo] = useState<Video | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [completedVideos, setCompletedVideos] = useState<string[]>([]);
+  
+  // Security: Simulate server-side enrollment check
+  const [isEnrolled] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('npba_videos');
-    if (stored) {
-      try {
-        setVideos(JSON.parse(stored));
-      } catch {
-        setVideos(DEMO_VIDEOS);
-      }
-    } else {
-      setVideos(DEMO_VIDEOS);
-      localStorage.setItem('npba_videos', JSON.stringify(DEMO_VIDEOS));
+    const savedCompleted = localStorage.getItem('npba_completed_videos');
+    if (savedCompleted) {
+      setCompletedVideos(JSON.parse(savedCompleted));
     }
+    
+    const fetchVideos = async () => {
+      setIsLoading(true);
+      try {
+        const data = await api.getVideos();
+        // SECURITY: We already don't store raw urls or expose them if not needed, 
+        // but let's just use the returned videos as is since RLS handles access.
+        setVideos(data);
+      } catch (err) {
+        console.error("Failed to load videos:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchVideos();
   }, []);
 
   const filtered = videos.filter((v) => {
@@ -49,6 +60,17 @@ export default function StudentVideosPage() {
     const matchesCat = selectedCategory === 'All' || v.category === selectedCategory;
     return matchesSearch && matchesCat;
   });
+
+  const handleMarkCompleted = (videoId: string) => {
+    let newCompleted;
+    if (completedVideos.includes(videoId)) {
+      newCompleted = completedVideos.filter(id => id !== videoId);
+    } else {
+      newCompleted = [...completedVideos, videoId];
+    }
+    setCompletedVideos(newCompleted);
+    localStorage.setItem('npba_completed_videos', JSON.stringify(newCompleted));
+  };
 
   return (
     <div className="space-y-8 pb-12">
@@ -111,27 +133,15 @@ export default function StudentVideosPage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
-            onClick={() => {
-              setActiveVideo(video);
-              setIsPlaying(false);
-              setPlayProgress(15);
-            }}
+            onClick={() => setActiveVideo(video)}
             className="bg-[#0a1628] border border-white/5 rounded-2xl overflow-hidden hover:border-white/20 hover:bg-white/[0.03] transition-all duration-300 group cursor-pointer flex flex-col justify-between shadow-xl"
           >
             <div>
-              {/* Tactical Court Pattern Thumbnail */}
+              {/* Thumbnail */}
               <div className="relative aspect-video bg-gradient-to-br from-[#122340] to-[#080f1c] flex items-center justify-center overflow-hidden">
-                {/* Court Diagram Lines */}
-                <div className="absolute inset-0 opacity-10 border border-white grid grid-cols-3 grid-rows-3 pointer-events-none" />
-                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/20 -translate-y-1/2 pointer-events-none" />
-                <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white/20 -translate-x-1/2 pointer-events-none" />
-
-                {/* Shuttlecock Flight path graphic */}
-                <svg className="absolute inset-0 w-full h-full opacity-20 pointer-events-none">
-                  <path d="M 20 120 Q 150 20 280 120" stroke="red" strokeWidth="2" strokeDasharray="5,5" fill="none" />
-                  <circle cx="280" cy="120" r="4" fill="yellow" />
-                </svg>
-
+                {video.thumbnail_url && (
+                  <img src={video.thumbnail_url} alt={video.title} className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity" />
+                )}
                 <div className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center group-hover:bg-red-600 group-hover:scale-110 shadow-xl transition-all duration-300 z-10">
                   <Play className="w-5 h-5 text-white fill-white ml-0.5" />
                 </div>
@@ -145,7 +155,14 @@ export default function StudentVideosPage() {
 
               {/* Video Info */}
               <div className="p-5">
-                <span className="text-[10px] text-red-500 font-extrabold uppercase tracking-widest">{video.category}</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-red-500 font-extrabold uppercase tracking-widest">{video.category}</span>
+                  {completedVideos.includes(video.id) && (
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                      <CheckCircle2 className="w-3 h-3" /> Completed
+                    </span>
+                  )}
+                </div>
                 <h3 className="text-white text-base font-bold mt-1 group-hover:text-red-400 transition-colors truncate">{video.title}</h3>
                 <p className="text-gray-400 text-xs mt-2 line-clamp-2 leading-relaxed">{video.description}</p>
               </div>
@@ -161,11 +178,15 @@ export default function StudentVideosPage() {
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-8 h-8 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="text-center py-20 bg-[#0a1628] rounded-3xl border border-white/5">
           <p className="text-gray-500 font-medium">No training tutorials found matching criteria.</p>
         </div>
-      )}
+      ) : null}
 
       {/* Video Player Modal */}
       <AnimatePresence>
@@ -178,110 +199,30 @@ export default function StudentVideosPage() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="bg-[#0a1628] border border-white/10 rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl relative z-50 flex flex-col lg:flex-row"
               >
-                {/* Left: Interactive Video Player Simulator */}
-                <div className="flex-1 bg-black aspect-video lg:aspect-auto lg:h-[550px] relative flex flex-col justify-end overflow-hidden group/player">
+                {/* Left: YouTube Player */}
+                <div className="flex-1 bg-black aspect-video lg:aspect-auto lg:h-[550px] relative flex flex-col justify-center overflow-hidden">
                   
-                  {/* Video Body Content - Simulated Court Animation */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-gradient-to-b from-[#09152b] via-black to-[#050b14]">
-                    {/* Simulated Court diagram with coordinates */}
-                    <div className="relative w-4/5 h-2/3 border border-white/10 rounded-lg flex items-center justify-center opacity-30">
-                      <div className="absolute inset-0 grid grid-cols-2 grid-rows-1">
-                        <div className="border-r border-white/20" />
-                        <div className="border-l border-white/20" />
-                      </div>
-                      <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-red-500/50" />
-                      {/* Interactive player movement point */}
-                      <motion.div
-                        animate={{
-                          x: isPlaying ? [0, 40, -50, 20, 0] : 0,
-                          y: isPlaying ? [0, -30, 20, -10, 0] : 0,
-                        }}
-                        transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
-                        className="w-4 h-4 rounded-full bg-red-500 absolute shadow-[0_0_12px_rgba(239,68,68,0.8)] border-2 border-white"
-                      />
-                      {/* Coach advice tooltip */}
-                      <div className="absolute top-3 left-3 text-[9px] font-mono text-gray-500">TACTICAL COURT GRID ENVELOPE</div>
+                  {isEnrolled ? (
+                    <iframe 
+                      src={`https://www.youtube-nocookie.com/embed/${activeVideo.video_id}?modestbranding=1&rel=0&showinfo=0&autoplay=1`}
+                      className="w-full h-full border-0 absolute inset-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-gradient-to-b from-red-900/20 to-black text-center">
+                      <ShieldAlert className="w-12 h-12 text-red-500 mb-4" />
+                      <h2 className="text-white text-xl font-bold mb-2">Access Denied</h2>
+                      <p className="text-gray-400 text-sm">You are not actively enrolled in this course module. Please contact support or upgrade your membership.</p>
                     </div>
+                  )}
 
-                    {!isPlaying && (
-                      <button
-                        onClick={() => setIsPlaying(true)}
-                        className="absolute w-20 h-20 rounded-full bg-red-600/20 border-2 border-red-500/50 flex items-center justify-center hover:scale-110 hover:bg-red-600 hover:border-red-600 transition-all duration-300 group cursor-pointer z-20 shadow-2xl"
-                      >
-                        <Play className="w-8 h-8 text-white fill-white ml-1 group-hover:scale-105 transition-transform" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Header overlay */}
-                  <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/80 to-transparent flex items-center justify-between text-white z-10 opacity-0 group-hover/player:opacity-100 transition-opacity duration-300">
-                    <span className="text-xs font-semibold truncate max-w-xs">{activeVideo.title}</span>
-                    <button
-                      onClick={() => setActiveVideo(null)}
-                      className="p-2 rounded-xl bg-black/60 hover:bg-white/10 transition-all"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Media Controls Bar */}
-                  <div className="relative z-10 p-4 bg-gradient-to-t from-black/90 via-black/70 to-transparent flex flex-col gap-3 opacity-90 group-hover/player:opacity-100 transition-opacity">
-                    {/* Scrub Bar */}
-                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] text-gray-400 font-mono">01:15</span>
-                      <div
-                        className="flex-1 h-1.5 bg-white/15 rounded-full overflow-hidden cursor-pointer relative group/scrub"
-                        onClick={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const percent = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-                          setPlayProgress(percent);
-                        }}
-                      >
-                        <div
-                          className="h-full bg-red-600 rounded-full shadow-[0_0_8px_rgba(220,38,38,0.8)]"
-                          style={{ width: `${playProgress}%` }}
-                        />
-                      </div>
-                      <span className="text-[10px] text-gray-400 font-mono">{formatDuration(activeVideo.duration)}</span>
-                    </div>
-
-                    {/* Buttons Row */}
-                    <div className="flex items-center justify-between text-white text-sm">
-                      <div className="flex items-center gap-4">
-                        <button
-                          onClick={() => setIsPlaying(!isPlaying)}
-                          className="hover:text-red-500 transition-colors cursor-pointer"
-                        >
-                          {isPlaying ? <Pause className="w-5 h-5 fill-white" /> : <Play className="w-5 h-5 fill-white" />}
-                        </button>
-                        <button className="hover:text-red-500 transition-colors"><SkipForward className="w-4 h-4" /></button>
-                        <button
-                          onClick={() => setPlayProgress(0)}
-                          className="hover:text-red-500 transition-colors"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                        </button>
-                        {/* Volume */}
-                        <div className="flex items-center gap-2">
-                          <Volume2 className="w-4 h-4 text-gray-400" />
-                          <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            value={volume}
-                            onChange={(e) => setVolume(Number(e.target.value))}
-                            className="w-16 h-1 bg-white/20 rounded-full appearance-none cursor-pointer accent-red-500"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4 text-gray-400">
-                        <span className="text-[10px] font-mono border border-white/10 px-1.5 py-0.5 rounded bg-white/5">1080p HD</span>
-                        <button className="hover:text-white"><Settings className="w-4 h-4" /></button>
-                        <button className="hover:text-white"><Maximize className="w-4 h-4" /></button>
-                      </div>
-                    </div>
-                  </div>
+                  <button
+                    onClick={() => setActiveVideo(null)}
+                    className="absolute top-4 right-4 p-2 rounded-xl bg-black/60 hover:bg-white/10 transition-all z-20 pointer-events-auto"
+                  >
+                    <X className="w-4 h-4 text-white" />
+                  </button>
                 </div>
 
                 {/* Right: Info Panel */}
@@ -304,8 +245,16 @@ export default function StudentVideosPage() {
                   </div>
 
                   <div className="pt-6 border-t border-white/5 space-y-3">
-                    <button className="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/10">
-                      <CheckCircle2 className="w-4 h-4" /> Mark Drill Completed
+                    <button 
+                      onClick={() => handleMarkCompleted(activeVideo.id)}
+                      className={`w-full py-3 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
+                        completedVideos.includes(activeVideo.id)
+                          ? 'bg-white/5 border border-white/10 text-emerald-400 hover:bg-white/10'
+                          : 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white shadow-emerald-500/10'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-4 h-4" /> 
+                      {completedVideos.includes(activeVideo.id) ? 'Drill Completed (Click to undo)' : 'Mark Drill Completed'}
                     </button>
                     <button
                       onClick={() => setActiveVideo(null)}

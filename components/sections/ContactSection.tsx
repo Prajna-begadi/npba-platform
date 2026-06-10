@@ -32,7 +32,7 @@ export default function ContactSection() {
     const handleInquireEvent = (e: Event) => {
       const customEvent = e as CustomEvent<{ programTitle: string }>;
       const title = customEvent.detail.programTitle;
-      
+
       setForm(prev => ({
         ...prev,
         message: `Hi, I am interested in joining the "${title}" program. Please share details regarding batch availability, enrollment fees, and next steps.`
@@ -107,9 +107,9 @@ export default function ContactSection() {
           <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
         </AnimatedSection>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Left — Contact Info */}
-          <AnimatedSection direction="left" className="space-y-6">
+        <div className="max-w-2xl mx-auto flex flex-col items-center justify-center">
+          {/* Contact Info */}
+          <AnimatedSection direction="up" className="space-y-6 w-full max-w-lg mx-auto">
             {/* Quick Contact Cards */}
             <a
               href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi, I want to know more about NPBA`}
@@ -170,89 +170,7 @@ export default function ContactSection() {
             </div>
           </AnimatedSection>
 
-          {/* Right — Contact Form */}
-          <AnimatedSection direction="right">
-            <motion.div className="glass rounded-2xl p-8">
-              <h3 className="text-white font-bold text-xl mb-6">Send Us a Message</h3>
 
-              {sent && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-6 p-4 rounded-xl bg-green-500/20 border border-green-500/30 text-green-400 font-medium text-sm"
-                >
-                  ✅ Message sent! We&apos;ll get back to you shortly.
-                </motion.div>
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="text-gray-400 text-sm font-medium mb-2 block">Full Name</label>
-                    <input
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Your name"
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50 focus:bg-white/8 transition-all text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-gray-400 text-sm font-medium mb-2 block">Phone</label>
-                    <input
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      placeholder="+91 9999999999"
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50 focus:bg-white/8 transition-all text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-gray-400 text-sm font-medium mb-2 block">Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="you@email.com"
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50 focus:bg-white/8 transition-all text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-gray-400 text-sm font-medium mb-2 block">Message</label>
-                  <textarea
-                    ref={messageInputRef}
-                    required
-                    rows={5}
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Tell us about your interest in badminton, preferred batch, age group, etc."
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50 focus:bg-white/8 transition-all text-sm resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className={`w-full py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-red-600/30 flex items-center justify-center gap-2 cursor-pointer ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
-                >
-                  {loading ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Sending Message...
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </motion.div>
-          </AnimatedSection>
         </div>
       </div>
     </section>

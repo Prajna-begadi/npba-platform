@@ -29,36 +29,72 @@ const announcementColors: Record<string, string> = {
 export default function AdminOverviewPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
-  
-  const [videos, setVideos] = useState<any[]>(DEMO_VIDEOS);
-  const [announcements, setAnnouncements] = useState<any[]>(DEMO_ANNOUNCEMENTS);
+
+  const [videos, setVideos] = useState<any[]>([]);
+  const [announcements, setAnnouncements] = useState<any[]>([]);
   const [schedules, setSchedules] = useState<any[]>([]);
+  const [students, setStudents] = useState<any[]>([]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedVid = localStorage.getItem('npba_videos');
-      if (storedVid) setVideos(JSON.parse(storedVid));
-
-      const storedAnn = localStorage.getItem('npba_announcements');
-      if (storedAnn) setAnnouncements(JSON.parse(storedAnn));
-      
-      const storedSch = localStorage.getItem('npba_schedules');
-      if (storedSch) setSchedules(JSON.parse(storedSch));
-    }
-  }, []);
+    const fetchData = async () => {
+      try {
+        const { api } = await import('@/lib/supabase/api');
+        const [vids, anns, schs, studs] = await Promise.all([
+          api.getVideos(),
+          api.getAnnouncements(),
+          api.getSchedules(),
+          api.getStudents(),
+        ]);
+        setVideos(vids);
+        setAnnouncements(anns);
+        setSchedules(schs);
+        setStudents(studs);
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+      }
+    };
+    if (isAuthenticated) fetchData();
+  }, [isAuthenticated]);
 
   const statCards = [
-    { label: 'Total Students', value: '84', change: '+12%', icon: Users, color: 'from-blue-500 to-blue-600' },
+    { label: 'Total Students', value: students.length.toString() || '0', change: 'Registered', icon: Users, color: 'from-blue-500 to-blue-600' },
     { label: 'Training Videos', value: videos.length.toString(), change: 'Library', icon: Video, color: 'from-red-500 to-red-700' },
     { label: 'Announcements', value: announcements.length.toString(), change: 'Active', icon: Bell, color: 'from-amber-500 to-orange-500' },
-    { label: 'Scheduled Sessions', value: schedules.length.toString() || '3', change: 'This Week', icon: Calendar, color: 'from-emerald-500 to-green-600' },
+    { label: 'Scheduled Sessions', value: schedules.length.toString() || '0', change: 'This Week', icon: Calendar, color: 'from-emerald-500 to-green-600' },
   ];
 
+  // Calculate real metrics for Quick Stats
+  const avgWatchTime = videos.length > 0 
+    ? Math.round(videos.reduce((acc, v) => acc + (v.duration || 0), 0) / videos.length / 60) + ' min'
+    : '0 min';
+
+  const mostWatched = videos.length > 0
+    ? videos.reduce((prev, current) => (prev.views > current.views) ? prev : current)?.title
+    : 'N/A';
+
+  const activeThisWeek = students.filter(s => {
+    if (!s.last_login) return false;
+    const loginDate = new Date(s.last_login);
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return loginDate >= weekAgo;
+  }).length;
+
+  // We find the most common batch in schedules
+  const batchCounts: Record<string, number> = {};
+  schedules.forEach(s => {
+    if (s.batch) batchCounts[s.batch] = (batchCounts[s.batch] || 0) + 1;
+  });
+  const topBatch = Object.keys(batchCounts).length > 0 
+    ? Object.keys(batchCounts).reduce((a, b) => batchCounts[a] > batchCounts[b] ? a : b)
+    : 'N/A';
+
+  // Auth guard — redirect if not authenticated as admin
   useEffect(() => {
     if (!isLoading && (!isAuthenticated || user?.role !== 'admin')) {
-      router.replace('/login');
+      window.location.href = '/login';
     }
-  }, [isLoading, isAuthenticated, user, router]);
+  }, [isLoading, isAuthenticated, user]);
 
   if (isLoading) {
     return (
@@ -66,6 +102,11 @@ export default function AdminOverviewPage() {
         <div className="w-10 h-10 border-2 border-red-600/30 border-t-red-500 rounded-full animate-spin" />
       </div>
     );
+  }
+
+  // Don't render dashboard content until we're sure the user is authenticated
+  if (!isAuthenticated || user?.role !== 'admin') {
+    return null;
   }
 
   return (
@@ -174,10 +215,10 @@ export default function AdminOverviewPage() {
         <TrendingUp className="w-6 h-6 text-red-400 shrink-0" />
         <div className="flex flex-wrap gap-8">
           {[
-            { label: 'Avg. Daily Watch Time', value: '42 min' },
-            { label: 'Most Watched', value: 'Grip Technique' },
-            { label: 'Active This Week', value: '67 students' },
-            { label: 'Top Batch', value: 'Advanced Prep' },
+            { label: 'Avg. Video Length', value: avgWatchTime },
+            { label: 'Most Watched', value: mostWatched },
+            { label: 'Active This Week', value: `${activeThisWeek} students` },
+            { label: 'Top Scheduled Batch', value: topBatch },
           ].map((s) => (
             <div key={s.label}>
               <p className="text-xs text-gray-400">{s.label}</p>

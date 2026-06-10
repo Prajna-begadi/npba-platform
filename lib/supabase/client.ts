@@ -1,9 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
+import { createBrowserClient } from '@supabase/ssr';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-key';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
 
 export type UserRole = 'admin' | 'student';
 
@@ -14,8 +14,8 @@ export interface UserProfile {
   full_name: string;
   avatar_url?: string;
   created_at: string;
-  last_login: string;
   is_active: boolean;
+  level?: 'beginner' | 'intermediate' | 'advanced';
 }
 
 export interface Video {
@@ -24,6 +24,8 @@ export interface Video {
   description: string;
   category: string;
   thumbnail_url: string;
+  video_provider: 'youtube' | 'cloudflare';
+  video_id: string;
   video_url: string;
   duration: number;
   created_at: string;
@@ -58,4 +60,14 @@ export interface WatchProgress {
   progress: number;
   completed: boolean;
   last_watched: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: string;
+  image_url: string;
+  aspect: string;
+  color: string;
+  created_at: string;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AnimatedSection } from '@/components/ui/animations';
 import { X, ZoomIn } from 'lucide-react';
@@ -21,10 +21,29 @@ const galleryItems = [
   { id: 11, category: 'Achievements', title: 'Team Photo', aspect: 'aspect-square', color: 'from-yellow-900/40 to-yellow-800/20' },
   { id: 12, category: 'Training', title: 'Group Training', aspect: 'aspect-[4/3]', color: 'from-violet-900/40 to-violet-800/20' },
 ];
+import { api } from '@/lib/supabase/api';
+import type { GalleryItem } from '@/lib/supabase/client';
 
 export default function GallerySection() {
   const [activeFilter, setActiveFilter] = useState('All');
-  const [selectedItem, setSelectedItem] = useState<number | null>(null);
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchGallery = async () => {
+      try {
+        const items = await api.getGalleryItems();
+        // Limit to 8 items publicly as requested
+        setGalleryItems(items.slice(0, 8) as GalleryItem[]);
+      } catch (error) {
+        console.error("Failed to fetch gallery:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchGallery();
+  }, []);
 
   const filtered = activeFilter === 'All'
     ? galleryItems
@@ -56,10 +75,20 @@ export default function GallerySection() {
             {filtered.map((item) => (
               <motion.div key={item.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4 }} className="masonry-item">
                 <div onClick={() => setSelectedItem(item.id)}
-                  className={`${item.aspect} rounded-2xl overflow-hidden relative group cursor-pointer bg-gradient-to-br ${item.color} border border-white/5`}>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center"><span className="text-4xl mb-2 block">🏸</span><p className="text-white/50 text-sm font-medium">{item.title}</p></div>
-                  </div>
+                  className={`${item.aspect} rounded-2xl overflow-hidden relative group cursor-pointer bg-gradient-to-br ${item.color || 'from-gray-900 to-gray-800'} border border-white/5`}>
+                  
+                  {item.image_url ? (
+                    <img 
+                      src={item.image_url} 
+                      alt={item.title} 
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center"><span className="text-4xl mb-2 block">🏸</span><p className="text-white/50 text-sm font-medium">{item.title}</p></div>
+                    </div>
+                  )}
+
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center">
                     <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100">
                       <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center"><ZoomIn className="w-5 h-5 text-white" /></div>
@@ -77,8 +106,20 @@ export default function GallerySection() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4" onClick={() => setSelectedItem(null)}>
             <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }} className="max-w-3xl w-full relative" onClick={(e) => e.stopPropagation()}>
-              <div className="aspect-video rounded-2xl overflow-hidden bg-gradient-to-br from-[#132040] to-[#0a1628] border border-white/10 flex items-center justify-center">
-                <div className="text-center"><span className="text-6xl mb-4 block">🏸</span>
+              <div className="aspect-video rounded-2xl overflow-hidden bg-gradient-to-br from-[#132040] to-[#0a1628] border border-white/10 flex items-center justify-center relative">
+                {galleryItems.find(i => i.id === selectedItem)?.image_url ? (
+                  <img 
+                    src={galleryItems.find(i => i.id === selectedItem)?.image_url} 
+                    alt="Gallery item"
+                    className="absolute inset-0 w-full h-full object-contain bg-black/50"
+                  />
+                ) : (
+                  <div className="text-center relative z-10">
+                    <span className="text-6xl mb-4 block">🏸</span>
+                  </div>
+                )}
+                
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 to-transparent p-6 pt-20">
                   <p className="text-white text-xl font-bold">{galleryItems.find(i => i.id === selectedItem)?.title}</p>
                   <p className="text-gray-400 text-sm mt-2">{galleryItems.find(i => i.id === selectedItem)?.category}</p>
                 </div>

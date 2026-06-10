@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { SITE_CONFIG } from '@/lib/constants';
+import { SITE_CONFIG, LOCATIONS } from '@/lib/constants';
 import { ArrowRight, Play, Sparkles } from 'lucide-react';
 
 const ShuttlecockIcon = ({ className }: { className?: string }) => (
@@ -131,7 +131,7 @@ export default function HeroSection() {
           {[
             { value: '28+', label: 'Years Experience' },
             { value: '500+', label: 'Students Trained' },
-            { value: '2', label: 'City Locations' },
+            { value: LOCATIONS.length.toString(), label: 'City Locations' },
             { value: '50+', label: 'Tournament Wins' },
           ].map((stat, i) => (
             <motion.div

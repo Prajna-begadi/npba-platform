@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DEMO_ANNOUNCEMENTS } from '@/lib/constants';
 import { Announcement } from '@/lib/supabase/client';
 import { Bell, Plus, Trash2, Megaphone, CheckCircle, X, Sparkles } from 'lucide-react';
+import { api } from '@/lib/supabase/api';
 
 const announcementColors: Record<string, string> = {
   holiday: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
@@ -19,43 +19,55 @@ export default function AdminAnnouncementsPage() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [type, setType] = useState<'holiday' | 'tournament' | 'training' | 'schedule'>('training');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('npba_announcements');
-    if (stored) {
+    const fetchAnn = async () => {
+      setIsLoading(true);
       try {
-        setAnnouncements(JSON.parse(stored));
-      } catch {
-        setAnnouncements(DEMO_ANNOUNCEMENTS);
+        const data = await api.getAnnouncements();
+        setAnnouncements(data);
+      } catch (err) {
+        console.error("Failed to load announcements", err);
+      } finally {
+        setIsLoading(false);
       }
-    } else {
-      setAnnouncements(DEMO_ANNOUNCEMENTS);
-      localStorage.setItem('npba_announcements', JSON.stringify(DEMO_ANNOUNCEMENTS));
-    }
+    };
+    fetchAnn();
   }, []);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newAnn: Announcement = {
-      id: `ann-${Date.now()}`,
-      title,
-      content,
-      type,
-      created_at: new Date().toISOString().split('T')[0],
-      is_active: true,
-    };
-    const updated = [newAnn, ...announcements];
-    setAnnouncements(updated);
-    localStorage.setItem('npba_announcements', JSON.stringify(updated));
-    setTitle('');
-    setContent('');
-    setShowAddForm(false);
+    setIsSubmitting(true);
+    try {
+      const newAnn = await api.addAnnouncement({
+        title,
+        content,
+        type,
+        is_active: true,
+      });
+      setAnnouncements([newAnn, ...announcements]);
+      setTitle('');
+      setContent('');
+      setShowAddForm(false);
+    } catch (err) {
+      console.error("Failed to add announcement", err);
+      alert("Failed to add announcement.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    const updated = announcements.filter((ann) => ann.id !== id);
-    setAnnouncements(updated);
-    localStorage.setItem('npba_announcements', JSON.stringify(updated));
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this broadcast?")) return;
+    try {
+      await api.deleteAnnouncement(id);
+      setAnnouncements(announcements.filter((ann) => ann.id !== id));
+    } catch (err) {
+      console.error("Failed to delete announcement", err);
+      alert("Failed to delete announcement.");
+    }
   };
 
   return (
@@ -144,9 +156,10 @@ export default function AdminAnnouncementsPage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-semibold rounded-xl transition-all"
+                      disabled={isSubmitting}
+                      className="px-5 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-semibold rounded-xl transition-all disabled:opacity-50"
                     >
-                      Send Broadcast
+                      {isSubmitting ? 'Sending...' : 'Send Broadcast'}
                     </button>
                   </div>
                 </form>
@@ -158,41 +171,49 @@ export default function AdminAnnouncementsPage() {
       </AnimatePresence>
 
       {/* Broadcasts List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {announcements.map((ann, i) => (
-          <motion.div
-            key={ann.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border capitalize ${announcementColors[ann.type]}`}>
-                  {ann.type}
-                </span>
-                <span className="text-gray-500 text-xs">{ann.created_at}</span>
-              </div>
-              <h3 className="text-white font-bold text-base leading-snug mb-2">{ann.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{ann.content}</p>
-            </div>
-            <div className="flex justify-end pt-4 mt-4 border-t border-white/5">
-              <button
-                onClick={() => handleDelete(ann.id)}
-                className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-400 py-1 px-2.5 rounded-lg hover:bg-red-500/10 transition-all font-medium"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> Remove Broadcast
-              </button>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {announcements.length === 0 && (
-        <div className="text-center py-16">
-          <p className="text-gray-500">No announcements broadcasted yet.</p>
+      {isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-8 h-8 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
         </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {announcements.map((ann, i) => (
+              <motion.div
+                key={ann.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border capitalize ${announcementColors[ann.type]}`}>
+                      {ann.type}
+                    </span>
+                    <span className="text-gray-500 text-xs">{new Date(ann.created_at).toLocaleDateString()}</span>
+                  </div>
+                  <h3 className="text-white font-bold text-base leading-snug mb-2">{ann.title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{ann.content}</p>
+                </div>
+                <div className="flex justify-end pt-4 mt-4 border-t border-white/5">
+                  <button
+                    onClick={() => handleDelete(ann.id)}
+                    className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-400 py-1 px-2.5 rounded-lg hover:bg-red-500/10 transition-all font-medium"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Remove Broadcast
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {announcements.length === 0 && (
+            <div className="text-center py-16">
+              <p className="text-gray-500">No announcements broadcasted yet.</p>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
