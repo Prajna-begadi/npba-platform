@@ -18,29 +18,31 @@ export default function FounderSection() {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Left - Image */}
-          <AnimatedSection direction="left" className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-amber-500 rounded-3xl translate-x-4 translate-y-4 opacity-50 group-hover:translate-x-6 group-hover:translate-y-6 transition-transform duration-500" />
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#0a1628] border border-white/10 z-10 shadow-2xl">
-              {!imgFailed ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src="/founder.png"
-                  alt={FOUNDER.name}
-                  className="w-full h-full object-cover relative z-10"
-                  onError={() => setImgFailed(true)}
-                />
-              ) : (
-                <>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="w-24 h-24 rounded-full bg-gradient-to-br from-red-600/20 to-red-700/20 border-2 border-red-500/30 flex items-center justify-center mx-auto mb-4">
-                        <Trophy className="w-10 h-10 text-red-400" />
+          <AnimatedSection direction="left" className="relative group flex justify-center lg:justify-center">
+            <div className="relative w-full max-w-sm">
+              <div className="absolute inset-0 bg-gradient-to-r from-red-600 to-amber-500 rounded-3xl translate-x-4 translate-y-4 opacity-50 group-hover:translate-x-6 group-hover:translate-y-6 transition-transform duration-500" />
+              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#0a1628] border border-white/10 z-10 shadow-2xl">
+                {!imgFailed ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src="/founder.png"
+                    alt={FOUNDER.name}
+                    className="w-full h-full object-cover relative z-10"
+                    onError={() => setImgFailed(true)}
+                  />
+                ) : (
+                  <>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-red-600/20 to-red-700/20 border-2 border-red-500/30 flex items-center justify-center mx-auto mb-4">
+                          <Trophy className="w-10 h-10 text-red-400" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628] via-transparent to-transparent opacity-80" />
-                </>
-              )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a1628] via-transparent to-transparent opacity-80" />
+                  </>
+                )}
+              </div>
             </div>
           </AnimatedSection>
 

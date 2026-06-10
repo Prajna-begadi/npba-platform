@@ -53,17 +53,17 @@ export default function AboutSection() {
           </AnimatedSection>
 
           {/* Right - Visual */}
-          <AnimatedSection direction="right">
-            <div className="relative">
+          <AnimatedSection direction="right" className="flex justify-center lg:justify-end">
+            <div className="relative w-full max-w-sm">
               <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-navy-light to-navy-dark border border-white/10 relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 to-blue-600/10" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center p-8">
                     <div className="flex justify-center mb-6">
-                      <Logo size={96} />
+                      <Logo size={80} />
                     </div>
-                    <h3 className="text-white text-2xl font-bold mb-2">NPBA</h3>
-                    <p className="text-gray-400 text-sm">Est. 2019 • Bengaluru</p>
+                    <h3 className="text-white text-xl font-bold mb-2">NPBA</h3>
+                    <p className="text-gray-400 text-xs">Est. 2019 • Bengaluru</p>
                   </div>
                 </div>
                 {/* Decorative border effect */}
@@ -71,8 +71,8 @@ export default function AboutSection() {
               </div>
               {/* Floating accent card */}
               <div className="absolute -bottom-6 -right-6 bg-gradient-to-br from-red-600 to-red-700 rounded-xl p-4 shadow-xl shadow-red-600/20 hidden md:block">
-                <p className="text-white font-bold text-2xl">100%</p>
-                <p className="text-red-100 text-xs">Student Focus</p>
+                <p className="text-white font-bold text-xl">100%</p>
+                <p className="text-red-100 text-[10px]">Student Focus</p>
               </div>
             </div>
           </AnimatedSection>

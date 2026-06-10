@@ -94,83 +94,66 @@ export default function ContactSection() {
       <div className="absolute left-0 bottom-0 w-[400px] h-[400px] bg-red-600/5 blur-[120px] rounded-full" />
       <div className="absolute right-0 top-0 w-[300px] h-[300px] bg-blue-600/5 blur-[100px] rounded-full" />
 
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
         {/* Header */}
-        <AnimatedSection className="text-center mb-16">
-          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4">Get In Touch</p>
-          <h2 className="heading-lg text-white mb-6">
+        <AnimatedSection className="flex flex-col items-center justify-center text-center mb-16 w-full">
+          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4 text-center w-full">Get In Touch</p>
+          <h2 className="heading-lg text-white mb-6 text-center w-full">
             Join the <span className="gradient-text">NPBA Family</span>
           </h2>
-          <p className="text-body max-w-2xl mx-auto">
+          <p className="text-gray-300 text-lg text-center max-w-2xl mx-auto w-full">
             Ready to start your badminton journey? Reach out and we&apos;ll get back to you within 24 hours.
           </p>
           <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
         </AnimatedSection>
 
-        <div className="max-w-2xl mx-auto flex flex-col items-center justify-center">
-          {/* Contact Info */}
-          <AnimatedSection direction="up" className="space-y-6 w-full max-w-lg mx-auto">
-            {/* Quick Contact Cards */}
-            <a
-              href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi, I want to know more about NPBA`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 p-5 rounded-2xl bg-green-500/10 border border-green-500/20 hover:bg-green-500/20 hover:border-green-500/40 transition-all duration-300 group"
-            >
-              <div className="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                <MessageCircle className="w-7 h-7 text-green-400" />
-              </div>
-              <div>
-                <p className="text-white font-bold text-lg">WhatsApp Us</p>
-                <p className="text-green-400 font-medium">{SITE_CONFIG.phone}</p>
-                <p className="text-gray-400 text-sm mt-0.5">Available 7 AM – 9 PM</p>
-              </div>
-            </a>
+        <div className="w-full flex justify-center">
+          <AnimatedSection direction="up" className="w-full max-w-4xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+              {/* Quick Contact Cards */}
+              <a
+                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi, I want to know more about NPBA`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center text-center gap-4 p-6 rounded-2xl bg-green-500/10 border border-green-500/20 hover:bg-green-500/20 hover:border-green-500/40 transition-all duration-300 group"
+              >
+                <div className="w-16 h-16 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <MessageCircle className="w-8 h-8 text-green-400" />
+                </div>
+                <div className="flex flex-col items-center">
+                  <p className="text-white font-bold text-lg">WhatsApp</p>
+                  <p className="text-green-400 font-medium mt-1">{SITE_CONFIG.phone}</p>
+                  <p className="text-gray-400 text-sm mt-1">7 AM – 9 PM</p>
+                </div>
+              </a>
 
-            <div className="flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="w-14 h-14 rounded-xl bg-red-600/20 flex items-center justify-center flex-shrink-0">
-                <Phone className="w-7 h-7 text-red-400" />
+              <div className="flex flex-col items-center justify-center text-center gap-4 p-6 rounded-2xl bg-white/5 border border-white/10">
+                <div className="w-16 h-16 rounded-xl bg-red-600/20 flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-8 h-8 text-red-400" />
+                </div>
+                <div className="flex flex-col items-center">
+                  <p className="text-white font-bold text-lg">Call Us</p>
+                  <p className="text-gray-300 font-medium mt-1">{SITE_CONFIG.phone}</p>
+                  <p className="text-gray-400 text-sm mt-1">Mon - Sat</p>
+                </div>
               </div>
-              <div>
-                <p className="text-white font-bold text-lg">Call Us</p>
-                <p className="text-gray-300 font-medium">{SITE_CONFIG.phone}</p>
-                <p className="text-gray-400 text-sm mt-0.5">Monday to Saturday</p>
-              </div>
-            </div>
 
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-pink-500/10 hover:border-pink-500/20 transition-all duration-300 group"
-            >
-              <div className="w-14 h-14 rounded-xl bg-pink-600/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                <InstagramIcon className="w-7 h-7 text-pink-400" />
-              </div>
-              <div>
-                <p className="text-white font-bold text-lg">Instagram</p>
-                <p className="text-pink-400 font-medium">@{SITE_CONFIG.instagram}</p>
-              </div>
-            </a>
-
-            {/* Locations Quick */}
-            <div className="p-5 rounded-2xl bg-white/5 border border-white/10">
-              <div className="flex items-center gap-3 mb-4">
-                <MapPin className="w-5 h-5 text-amber-400" />
-                <p className="text-white font-semibold">Training Locations</p>
-              </div>
-              <div className="space-y-3">
-                {['KSHA Stadium, Bengaluru', 'Malleshwaram Association, Bengaluru'].map((loc) => (
-                  <p key={loc} className="text-gray-400 text-sm flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />
-                    {loc}
-                  </p>
-                ))}
-              </div>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center text-center gap-4 p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-pink-500/10 hover:border-pink-500/20 transition-all duration-300 group"
+              >
+                <div className="w-16 h-16 rounded-xl bg-pink-600/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <InstagramIcon className="w-8 h-8 text-pink-400" />
+                </div>
+                <div className="flex flex-col items-center">
+                  <p className="text-white font-bold text-lg">Instagram</p>
+                  <p className="text-pink-400 font-medium mt-1">@{SITE_CONFIG.instagram}</p>
+                </div>
+              </a>
             </div>
           </AnimatedSection>
-
-
         </div>
       </div>
     </section>

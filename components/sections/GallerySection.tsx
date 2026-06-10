@@ -52,17 +52,17 @@ export default function GallerySection() {
   return (
     <section id="gallery" className="relative section-padding bg-[#0a1628]">
       <div className="max-w-7xl mx-auto relative z-10">
-        <AnimatedSection className="text-center mb-12">
-          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4">Gallery</p>
-          <h2 className="heading-lg text-white mb-6">Life at <span className="gradient-text">NPBA</span></h2>
-          <p className="text-body max-w-2xl mx-auto">Glimpses of training, tournaments, achievements, and academy culture.</p>
-          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
+        <AnimatedSection className="flex flex-col items-center justify-center text-center mb-20 w-full">
+          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-6 text-center w-full">Gallery</p>
+          <h2 className="heading-lg text-white mb-8 text-center w-full">Life at <span className="gradient-text">NPBA</span></h2>
+          <p className="text-gray-300 text-lg text-center max-w-2xl mx-auto w-full">Glimpses of training, tournaments, achievements, and academy culture.</p>
+          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-10" />
         </AnimatedSection>
 
-        <AnimatedSection className="flex flex-wrap justify-center gap-2 mb-12">
+        <AnimatedSection className="flex flex-wrap justify-center gap-6 mb-16">
           {categories.map((cat) => (
             <button key={cat} onClick={() => setActiveFilter(cat)}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
+              className={`px-10 py-4 rounded-full text-lg font-bold transition-all duration-300 ${
                 activeFilter === cat
                   ? 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg shadow-red-600/30'
                   : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10'
@@ -70,10 +70,10 @@ export default function GallerySection() {
           ))}
         </AnimatedSection>
 
-        <div className="masonry-grid">
+        <div className="flex flex-wrap justify-center gap-8">
           <AnimatePresence mode="popLayout">
             {filtered.map((item) => (
-              <motion.div key={item.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4 }} className="masonry-item">
+              <motion.div key={item.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4 }} className="w-full sm:w-[calc(50%-2rem)] lg:w-[calc(33.333%-2rem)] xl:w-[calc(25%-2rem)] mb-8">
                 <div onClick={() => setSelectedItem(item.id)}
                   className={`${item.aspect} rounded-2xl overflow-hidden relative group cursor-pointer bg-gradient-to-br ${item.color || 'from-gray-900 to-gray-800'} border border-white/5`}>
                   

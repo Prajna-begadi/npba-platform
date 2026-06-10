@@ -11,28 +11,34 @@ export default function LocationsSection() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
-        <AnimatedSection className="text-center mb-16">
-          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4">Our Locations</p>
-          <h2 className="heading-lg text-white mb-6">
+        <AnimatedSection className="flex flex-col items-center justify-center text-center mb-20 w-full">
+          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-6 text-center w-full">Our Locations</p>
+          <h2 className="heading-lg text-white mb-8 text-center w-full">
             Train at Premium
             <span className="gradient-text"> Venues</span>
           </h2>
-          <p className="text-body max-w-2xl mx-auto">
+          <p className="text-gray-300 text-lg text-center max-w-2xl mx-auto w-full">
             Conveniently located across Bengaluru with professional-grade facilities at every center.
           </p>
-          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
+          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-10" />
         </AnimatedSection>
 
         {/* Locations Grid */}
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-8" staggerDelay={0.15}>
+        <div className="w-full flex flex-col items-center justify-center">
+          <StaggerContainer className="flex flex-wrap justify-center gap-8 w-full max-w-5xl" staggerDelay={0.15}>
           {LOCATIONS.map((location) => (
-            <StaggerItem key={location.name}>
+            <StaggerItem key={location.name} className="w-full md:w-[calc(50%-1rem)]">
               <div className="glass rounded-2xl overflow-hidden card-hover group h-full">
                 {/* Map Placeholder */}
-                <div className="h-48 bg-gradient-to-br from-[#132040] to-[#0d1a30] relative overflow-hidden">
+                <a 
+                  href={location.mapUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="block h-48 bg-gradient-to-br from-[#132040] to-[#0d1a30] relative overflow-hidden group/map"
+                >
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
-                      <Navigation className="w-10 h-10 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                      <Navigation className="w-10 h-10 text-red-500 mx-auto mb-2 group-hover/map:scale-110 transition-transform" />
                       <p className="text-gray-400 text-sm">Interactive Map</p>
                     </div>
                   </div>
@@ -43,7 +49,7 @@ export default function LocationsSection() {
                       backgroundSize: '20px 20px',
                     }}
                   />
-                </div>
+                </a>
 
                 {/* Content */}
                 <div className="p-6">
@@ -81,7 +87,8 @@ export default function LocationsSection() {
               </div>
             </StaggerItem>
           ))}
-        </StaggerContainer>
+          </StaggerContainer>
+        </div>
       </div>
     </section>
   );

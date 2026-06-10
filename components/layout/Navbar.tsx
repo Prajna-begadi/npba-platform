@@ -97,10 +97,11 @@ export default function Navbar() {
             <div className="flex items-center gap-3">
               <Link
                 href="/login"
-                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-semibold rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-red-600/30 hover:-translate-y-0.5"
+                className="hidden sm:inline-flex items-center justify-center text-center gap-3 px-10 py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-base font-bold rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-red-600/30 hover:-translate-y-0.5"
               >
+                <div className="w-5" /> {/* Invisible spacer to balance the icon on the right */}
                 Login
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-5 h-5" />
               </Link>
 
               <button

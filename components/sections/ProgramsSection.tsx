@@ -46,16 +46,16 @@ export default function ProgramsSection() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
-        <AnimatedSection className="text-center mb-16">
-          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4">Training Programs</p>
-          <h2 className="heading-lg text-white mb-6">
+        <AnimatedSection className="flex flex-col items-center justify-center text-center mb-20 w-full">
+          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-6 text-center w-full">Training Programs</p>
+          <h2 className="heading-lg text-white mb-8 text-center w-full">
             Programs Designed for
             <span className="gradient-text"> Every Level</span>
           </h2>
-          <p className="text-body max-w-2xl mx-auto">
+          <p className="text-gray-300 text-lg text-center max-w-2xl mx-auto w-full">
             From beginners taking their first swing to competitive players preparing for national tournaments — we have a program for you.
           </p>
-          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
+          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-10" />
         </AnimatedSection>
 
         {/* Programs Grid */}

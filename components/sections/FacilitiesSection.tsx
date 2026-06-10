@@ -29,16 +29,16 @@ export default function FacilitiesSection() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
-        <AnimatedSection className="text-center mb-16">
-          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-4">Our Facilities</p>
-          <h2 className="heading-lg text-white mb-6">
+        <AnimatedSection className="flex flex-col items-center justify-center text-center mb-20 w-full">
+          <p className="text-red-500 font-semibold text-sm uppercase tracking-[0.2em] mb-6 text-center w-full">Our Facilities</p>
+          <h2 className="heading-lg text-white mb-8 text-center w-full">
             World-Class
             <span className="gradient-text"> Training Infrastructure</span>
           </h2>
-          <p className="text-body max-w-2xl mx-auto">
+          <p className="text-gray-300 text-lg text-center max-w-2xl mx-auto w-full">
             Train with the best equipment and facilities designed to push your limits and elevate your game.
           </p>
-          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-6" />
+          <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full mt-10" />
         </AnimatedSection>
 
         {/* Facilities Grid */}
