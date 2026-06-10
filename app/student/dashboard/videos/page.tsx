@@ -7,7 +7,7 @@ import { api } from '@/lib/supabase/api';
 import type { Video } from '@/lib/supabase/client';
 import {
   Play, Eye, Search, Filter, Sparkles,
-  CheckCircle2, ChevronRight, X, Video, ShieldAlert
+  CheckCircle2, ChevronRight, X, Video as VideoIcon, ShieldAlert
 } from 'lucide-react';
 
 function formatDuration(secs: number) {
@@ -78,7 +78,7 @@ export default function StudentVideosPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2.5">
-            <Video className="w-6 h-6 text-red-500" /> Training Library
+            <VideoIcon className="w-6 h-6 text-red-500" /> Training Library
           </h1>
           <p className="text-gray-400 text-sm mt-1">
             Access your stroke drills, court strategies, fitness assessments, and matches analysis.

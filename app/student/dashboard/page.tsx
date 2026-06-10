@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import {
-  Trophy, Video, Calendar, Bell, Play, Clock,
+  Trophy, Video as VideoIcon, Calendar, Bell, Play, Clock,
   ArrowRight, Award, Flame, Star, CheckCircle2,
   TrendingUp, Activity, Target, ShieldCheck
 } from 'lucide-react';
@@ -185,7 +185,7 @@ export default function StudentOverviewPage() {
           <div className="flex items-center justify-between mb-6">
             <div className="space-y-1">
               <h2 className="text-white font-extrabold text-lg flex items-center gap-2.5">
-                <Video className="w-5 h-5 text-red-500" /> Recommended Training Videos
+                <VideoIcon className="w-5 h-5 text-red-500" /> Recommended Training Videos
               </h2>
               <p className="text-xs text-gray-400">Curated lessons assigned specifically for your skills level.</p>
             </div>
